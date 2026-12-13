@@ -1,0 +1,26 @@
+@model LoginForm
+@{ ViewData["Title"] = "Sign in"; Layout = "_Bare"; }
+<div class="auth">
+    <div class="auth-card">
+        <a class="brand brand-dark" asp-controller="Home" asp-action="Index">Alora</a>
+        <h1>Sign in</h1>
+
+        <form method="post" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" novalidate>
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+            <div class="field">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" autocomplete="username" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Password">Password</label>
+                <input asp-for="Password" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+            <label class="check"><input type="checkbox" asp-for="RememberMe" /> Keep me signed in</label>
+            <button class="btn btn-block" type="submit">Sign in</button>
+        </form>
+
+        <p class="muted small">New buyer? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Create an account</a></p>
+    </div>
+</div>

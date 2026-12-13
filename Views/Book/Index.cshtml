@@ -1,0 +1,68 @@
+@model BookViewModel
+@{ ViewData["Title"] = "Book a viewing"; var l = Model.Listing; }
+
+<header class="page-head">
+    <div class="head-with-swatch">
+        <span class="swatch swatch-lg sw-@(l.Id % 4)" aria-hidden="true">@(l.Title[..1])</span>
+        <div>
+            <h1>@l.Title</h1>
+            <p class="muted">@l.Suburb, @(l.Price.Rand()), @(l.Bedrooms) bed</p>
+        </div>
+    </div>
+</header>
+
+@if (l.IsTenanted)
+{
+    <p class="note">Someone lives here, so the occupant gets at least @(l.NoticeHours) hours' notice. That's why the earliest times start a couple of days from now.</p>
+}
+
+@if (Model.Form.RescheduleOfId is not null)
+{
+    <p class="note">You're moving your existing viewing. Pick a new time and the old one is released.</p>
+}
+
+@if (!Model.Days.Any())
+{
+    <div class="empty">
+        <p><strong>No times are open right now.</strong></p>
+        <p class="muted">Check back soon, or ask the agent to add more viewing windows.</p>
+    </div>
+}
+else
+{
+    <form method="post" class="panel" novalidate>
+        <div asp-validation-summary="All" class="form-error"></div>
+        <input type="hidden" name="RescheduleOfId" value="@Model.Form.RescheduleOfId" />
+
+        <h2>Pick a time</h2>
+        @foreach (var d in Model.Days)
+        {
+            <fieldset class="slot-day">
+                <legend>@(d.Date.Short())</legend>
+                <div class="slots">
+                    @foreach (var s in d.Slots)
+                    {
+                        <label class="chip">
+                            <input type="radio" name="StartsAt" value="@(s.ToString("yyyy-MM-ddTHH:mm"))" required />
+                            <span>@(s.Time())</span>
+                        </label>
+                    }
+                </div>
+            </fieldset>
+        }
+
+        <h2 class="mt">Two quick questions</h2>
+        <div class="field-pair">
+            <div class="field">
+                <label for="Finance">How will you pay?</label>
+                <select id="Finance" name="Finance" asp-items="Html.GetEnumSelectList<FinanceStatus>()"></select>
+            </div>
+            <div class="field">
+                <label for="Timeline">When do you want to move?</label>
+                <select id="Timeline" name="Timeline" asp-items="Html.GetEnumSelectList<MoveTimeline>()"></select>
+            </div>
+        </div>
+
+        <button class="btn" type="submit">Book viewing</button>
+    </form>
+}

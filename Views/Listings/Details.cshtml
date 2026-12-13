@@ -1,0 +1,86 @@
+@model Listing
+@{
+    ViewData["Title"] = Model.Title;
+    var link = Url.Action("Index", "Book", new { code = Model.PublicCode }, Context.Request.Scheme);
+    var today = SaClock.Today.ToString("yyyy-MM-dd");
+}
+
+<header class="page-head">
+    <div class="head-with-swatch">
+        <span class="swatch swatch-lg sw-@(Model.Id % 4)" aria-hidden="true">@(Model.Title[..1])</span>
+        <div>
+            <h1>@Model.Title</h1>
+            <p class="muted">@Model.Suburb, @(Model.Price.Rand()), @(Model.Bedrooms) bed,
+                @(Model.IsTenanted ? $"occupied, {Model.NoticeHours} hours' notice" : "vacant")</p>
+        </div>
+    </div>
+    <a class="btn btn-quiet" asp-action="Index">All listings</a>
+</header>
+
+@if (!string.IsNullOrWhiteSpace(Model.Notes))
+{
+    <p class="note">@Model.Notes</p>
+}
+
+<section class="panel">
+    <h2>Buyer link</h2>
+    <p class="muted">Send this to buyers on WhatsApp. They sign in, pick a slot and answer two questions.</p>
+    <div class="copy-row">
+        <input id="share-link" readonly value="@link" aria-label="Buyer booking link" />
+        <button class="btn btn-sm" type="button" id="copy-btn">Copy link</button>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Viewing windows</h2>
+
+    @if (!Model.Windows.Any())
+    {
+        <p class="muted">No windows yet. Buyers can't book until you add one.</p>
+    }
+    else
+    {
+        <ul class="rows rows-tight">
+            @foreach (var w in Model.Windows.OrderBy(w => w.Start))
+            {
+                <li class="row">
+                    <div class="row-main">
+                        <strong>@(w.Start.Short())</strong>
+                        <span class="muted">@(w.Start.Time()) to @(w.End.Time()), @(w.SlotMinutes) minute slots</span>
+                    </div>
+                    <form asp-action="DeleteWindow" asp-route-id="@w.Id" method="post">
+                        <button class="btn btn-sm btn-quiet" type="submit">Remove</button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+
+    <h3 class="sub-title">Add a window</h3>
+    <form asp-action="AddWindow" method="post" class="window-form">
+        <input type="hidden" name="ListingId" value="@Model.Id" />
+        <div class="field"><label for="w-date">Date</label><input id="w-date" type="date" name="Date" min="@today" required /></div>
+        <div class="field"><label for="w-start">From</label><input id="w-start" type="time" name="Start" required /></div>
+        <div class="field"><label for="w-end">To</label><input id="w-end" type="time" name="End" required /></div>
+        <div class="field">
+            <label for="w-slot">Slot length</label>
+            <select id="w-slot" name="SlotMinutes">
+                <option value="15">15 minutes</option>
+                <option value="30" selected>30 minutes</option>
+                <option value="45">45 minutes</option>
+                <option value="60">60 minutes</option>
+            </select>
+        </div>
+        <button class="btn" type="submit">Add window</button>
+    </form>
+</section>
+
+@section Scripts {
+<script>
+    document.getElementById('copy-btn').addEventListener('click', async (e) => {
+        const input = document.getElementById('share-link');
+        try { await navigator.clipboard.writeText(input.value); e.target.textContent = 'Copied'; }
+        catch { input.select(); }
+    });
+</script>
+}

@@ -1,0 +1,30 @@
+@model List<Listing>
+@{ ViewData["Title"] = "Listings"; }
+
+<header class="page-head">
+    <h1>Listings</h1>
+    <a class="btn" asp-action="Create">Add a listing</a>
+</header>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        <p><strong>No listings yet.</strong></p>
+        <p class="muted">Add your first listing, then give it some viewing windows.</p>
+    </div>
+}
+
+<ul class="rows">
+    @foreach (var l in Model)
+    {
+        <li class="row">
+            <span class="swatch sw-@(l.Id % 4)" aria-hidden="true">@(l.Title[..1])</span>
+            <div class="row-main">
+                <a class="row-title" asp-action="Details" asp-route-id="@l.Id">@l.Title</a>
+                <p class="muted">@l.Suburb, @(l.Price.Rand()), @(l.Bedrooms) bed</p>
+            </div>
+            <span class="pill @(l.IsTenanted ? "pill-occupied" : "pill-vacant")">@(l.IsTenanted ? "Occupied" : "Vacant")</span>
+            <span class="muted">@(l.Windows.Count.Counted("window", "windows"))</span>
+        </li>
+    }
+</ul>

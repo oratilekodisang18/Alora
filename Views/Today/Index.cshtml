@@ -1,0 +1,121 @@
+@model TodayViewModel
+@{ ViewData["Title"] = "Today"; }
+
+<header class="day-head">
+    <div>
+        <p class="day-greet">@Model.Greeting, @Model.AgentName</p>
+        <h1 class="day-date">@(Model.Now.Long())</h1>
+    </div>
+    <div class="tally">
+        <span>@(Model.ViewingCount.Counted("viewing", "viewings"))</span>
+        <span>@(Model.BirthdaysToday.Count.Counted("birthday", "birthdays"))</span>
+        <span>@(Model.NeedsAttention.Count) to chase</span>
+    </div>
+</header>
+
+@if (Model.NeedsAttention.Any())
+{
+    <section class="attention" aria-labelledby="attn-h">
+        <h2 id="attn-h">Needs you</h2>
+        <ul>
+            @foreach (var v in Model.NeedsAttention)
+            {
+                var declined = v.Notice!.Response == NoticeResponse.Declined;
+                <li>
+                    <strong>@v.Listing.Title</strong>, @(v.StartsAt.Short()) at @(v.StartsAt.Time()).
+                    @(declined ? "The occupant can't do this time. Offer the buyer another slot." : "The occupant hasn't confirmed yet.")
+                    @if (declined && !string.IsNullOrWhiteSpace(v.Notice.DeclineReason))
+                    {
+                        <span class="attn-reason">Reason given: @v.Notice.DeclineReason</span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<div class="day-grid">
+    <section aria-labelledby="viewings-h">
+        <h2 id="viewings-h" class="col-title">Viewings</h2>
+
+        @if (!Model.Groups.Any())
+        {
+            <div class="empty">
+                <p><strong>No viewings today.</strong></p>
+                <p class="muted">Add viewing windows to a listing, then share its link so buyers can book.</p>
+                <a class="btn btn-sm" asp-controller="Listings" asp-action="Index">Go to listings</a>
+            </div>
+        }
+
+        @foreach (var g in Model.Groups)
+        {
+            <article class="group">
+                <header class="group-head">
+                    <span class="swatch sw-@(g.Listing.Id % 4)" aria-hidden="true">@(g.Listing.Title[..1])</span>
+                    <div>
+                        <h3>@g.Listing.Title</h3>
+                        <p class="muted">@g.Listing.Suburb, @(g.Viewings.Count.Counted("viewing", "viewings"))</p>
+                    </div>
+                    <span class="pill @(g.Listing.IsTenanted ? "pill-occupied" : "pill-vacant")">@(g.Listing.IsTenanted ? "Occupied" : "Vacant")</span>
+                </header>
+
+                <ul class="slots-list">
+                    @foreach (var v in g.Viewings)
+                    {
+                        <li class="slot">
+                            <span class="slot-time">@(v.StartsAt.Time())</span>
+                            <div>
+                                <strong>@v.Contact.Name</strong>
+                                <div class="chips">
+                                    <span class="mini">@(v.Finance.Label())</span>
+                                    <span class="mini">@(v.Timeline.Label())</span>
+                                </div>
+                            </div>
+                            @if (v.Notice is not null)
+                            {
+                                <span class="pill pill-@(v.Notice.Response.ToString().ToLowerInvariant())">@(v.Notice.Response.Label())</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </article>
+        }
+    </section>
+
+    <section aria-labelledby="bdays-h">
+        <h2 id="bdays-h" class="col-title">Birthdays</h2>
+
+        @if (!Model.BirthdaysToday.Any())
+        {
+            <p class="muted">Nobody's birthday today.</p>
+        }
+        @foreach (var b in Model.BirthdaysToday)
+        {
+            var first = b.Contact.Name.Split(' ')[0];
+            <div class="tag tag-today">
+                <span class="dot">@(b.Date.DayNum())</span>
+                <div>
+                    <strong>@b.Contact.Name</strong>
+                    <div class="muted">Turns @b.Turning today</div>
+                </div>
+                <a class="btn btn-sm btn-quiet" href="mailto:@(b.Contact.Email)?subject=@(Uri.EscapeDataString("Happy birthday, " + first + "!"))&body=@(Uri.EscapeDataString("Hi " + first + ",\n\nWishing you a wonderful birthday.\n"))">Email</a>
+            </div>
+        }
+
+        <h3 class="sub-title">Later this month</h3>
+        @if (!Model.UpcomingThisMonth.Any())
+        {
+            <p class="muted">No more birthdays this month.</p>
+        }
+        @foreach (var b in Model.UpcomingThisMonth)
+        {
+            <div class="tag">
+                <span class="dot">@(b.Date.DayNum())</span>
+                <div>
+                    <strong>@b.Contact.Name</strong>
+                    <div class="muted">@(b.Date.Short())</div>
+                </div>
+            </div>
+        }
+    </section>
+</div>

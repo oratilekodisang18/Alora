@@ -1,0 +1,68 @@
+@model ListingForm
+@{ ViewData["Title"] = "Add a listing"; }
+
+<header class="page-head"><h1>Add a listing</h1></header>
+
+<form method="post" asp-action="Create" class="panel form-narrow" novalidate>
+    <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+    <div class="field">
+        <label asp-for="Title">Name of the property</label>
+        <input asp-for="Title" placeholder="e.g. Jacaranda Court, Unit 4" />
+        <span class="hint">Use a made-up name. No real addresses in the demo.</span>
+        <span asp-validation-for="Title" class="field-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Suburb">Suburb</label>
+        <input asp-for="Suburb" />
+        <span asp-validation-for="Suburb" class="field-error"></span>
+    </div>
+    <div class="field-pair">
+        <div class="field">
+            <label asp-for="Price">Asking price (rand)</label>
+            <input asp-for="Price" type="number" step="1000" />
+            <span asp-validation-for="Price" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Bedrooms">Bedrooms</label>
+            <input asp-for="Bedrooms" type="number" />
+            <span asp-validation-for="Bedrooms" class="field-error"></span>
+        </div>
+    </div>
+
+    <label class="check"><input type="checkbox" asp-for="IsTenanted" /> Someone lives here (tenanted)</label>
+
+    <div id="tenant-fields" class="subpanel">
+        <div class="field">
+            <label asp-for="OccupantId">Occupant</label>
+            <select asp-for="OccupantId" asp-items="Model.Occupants">
+                <option value="">Choose the occupant's account</option>
+            </select>
+            <span asp-validation-for="OccupantId" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="NoticeHours">Notice before a viewing (hours)</label>
+            <input asp-for="NoticeHours" type="number" />
+            <span class="hint">Buyers can only book slots at least this far ahead.</span>
+            <span asp-validation-for="NoticeHours" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="field">
+        <label asp-for="Notes">Notes for yourself</label>
+        <textarea asp-for="Notes" rows="3"></textarea>
+        <span asp-validation-for="Notes" class="field-error"></span>
+    </div>
+
+    <button class="btn" type="submit">Save listing</button>
+</form>
+
+@section Scripts {
+<script>
+    const box = document.getElementById('IsTenanted');
+    const extra = document.getElementById('tenant-fields');
+    const sync = () => { extra.hidden = !box.checked; };
+    box.addEventListener('change', sync);
+    sync();
+</script>
+}

@@ -1,0 +1,38 @@
+@model List<OccupantNotice>
+@{ ViewData["Title"] = "Viewing notices"; }
+
+<header class="page-head"><h1>Viewing notices</h1></header>
+<p class="muted lede-dark">These are the times someone has asked to see your home. Please confirm, or tell us you can't do it.</p>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        <p><strong>Nothing to answer.</strong></p>
+        <p class="muted">When a buyer books a viewing, the notice shows up here.</p>
+    </div>
+}
+
+@foreach (var n in Model)
+{
+    <article class="group">
+        <header class="group-head">
+            <div>
+                <h3>@(n.Viewing.StartsAt.Long()), @(n.Viewing.StartsAt.Time())</h3>
+                <p class="muted">@n.Viewing.Listing.Title</p>
+            </div>
+            <span class="pill pill-@(n.Response.ToString().ToLowerInvariant())">@(n.Response.Label())</span>
+        </header>
+
+        <form asp-action="Respond" method="post" class="respond">
+            <input type="hidden" name="id" value="@n.Id" />
+            <div class="field">
+                <label for="reason-@n.Id">If you can't do this time, why? (optional)</label>
+                <input id="reason-@n.Id" name="reason" maxlength="200" />
+            </div>
+            <div class="actions">
+                <button class="btn" type="submit" name="accept" value="true">Confirm this time</button>
+                <button class="btn btn-quiet" type="submit" name="accept" value="false">I can't do this time</button>
+            </div>
+        </form>
+    </article>
+}

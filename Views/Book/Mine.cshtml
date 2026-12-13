@@ -1,0 +1,41 @@
+@model List<Viewing>
+@{ ViewData["Title"] = "My viewings"; var now = SaClock.Now; }
+
+<header class="page-head"><h1>My viewings</h1></header>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        <p><strong>No viewings yet.</strong></p>
+        <p class="muted">Open the link your agent sent you to pick a time.</p>
+    </div>
+}
+
+<ul class="rows">
+    @foreach (var v in Model)
+    {
+        var upcoming = v.Status == ViewingStatus.Booked && v.StartsAt > now;
+        <li class="row @(upcoming ? "" : "row-past")">
+            <span class="swatch sw-@(v.Listing.Id % 4)" aria-hidden="true">@(v.Listing.Title[..1])</span>
+            <div class="row-main">
+                <strong>@v.Listing.Title</strong>
+                <p class="muted">@(v.StartsAt.Short()) at @(v.StartsAt.Time())</p>
+            </div>
+            @if (v.Status == ViewingStatus.Cancelled)
+            {
+                <span class="pill pill-vacant">Cancelled</span>
+            }
+            else if (upcoming)
+            {
+                <a class="btn btn-sm btn-quiet" asp-action="Index" asp-route-code="@v.Listing.PublicCode" asp-route-reschedule="@v.Id">Reschedule</a>
+                <form asp-action="Cancel" asp-route-id="@v.Id" method="post">
+                    <button class="btn btn-sm btn-quiet" type="submit">Cancel</button>
+                </form>
+            }
+            else
+            {
+                <span class="pill pill-vacant">Done</span>
+            }
+        </li>
+    }
+</ul>

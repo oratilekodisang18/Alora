@@ -1,0 +1,15 @@
+@model Viewing
+@{ ViewData["Title"] = "You're booked"; }
+
+<section class="confirm">
+    <h1>You're booked.</h1>
+    <p class="confirm-when">@(Model.StartsAt.Long()) at @(Model.StartsAt.Time())</p>
+    <p class="lede-dark">@Model.Listing.Title, @Model.Listing.Suburb</p>
+    @if (Model.Listing.IsTenanted)
+    {
+        <p class="muted">Someone lives here, and they've been given notice of your visit. The agent will tell you if the time needs to change.</p>
+    }
+    <div class="actions">
+        <a class="btn" asp-action="Mine">See my viewings</a>
+    </div>
+</section>

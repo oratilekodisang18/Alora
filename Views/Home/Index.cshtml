@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "Welcome";
+    Layout = "_Bare";
+}
+<div class="split">
+    <section class="split-hero">
+        <p class="brand brand-lg">Alora</p>
+        <h1>Your day, already in order.</h1>
+        <p class="lede">Built for independent estate agents. Buyers book their own viewings, tenants get proper notice, and clients' birthdays stop living in a paper diary.</p>
+        <div class="actions">
+            <a class="btn" asp-controller="Account" asp-action="Login">Sign in</a>
+            <a class="btn btn-ghost" asp-controller="Account" asp-action="Register">Buyer? Create an account</a>
+        </div>
+    </section>
+
+    <section class="split-preview" aria-label="A preview of the Today page">
+        <article class="group preview-card">
+            <header class="group-head">
+                <span class="swatch sw-0" aria-hidden="true">J</span>
+                <div>
+                    <h2>Jacaranda Court, Unit 4</h2>
+                    <p class="muted">Occupied, 1 viewing today</p>
+                </div>
+            </header>
+            <ul class="slots-list">
+                <li class="slot">
+                    <span class="slot-time">11:00</span>
+                    <div><strong>Thabo Sample</strong><div class="chips"><span class="mini">Bond approved</span><span class="mini">Within a month</span></div></div>
+                    <span class="pill pill-confirmed">Occupant confirmed</span>
+                </li>
+            </ul>
+        </article>
+        <div class="tag tag-today preview-tag">
+            <span class="dot">11</span>
+            <div><strong>Naledi Sample</strong><div class="muted">Turns 35 today</div></div>
+        </div>
+    </section>
+</div>

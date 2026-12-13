@@ -1,0 +1,50 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string On(string c) => ctrl == c ? "on" : "";
+    var who = User.Identity?.Name ?? "";
+    var initial = who.Length > 0 ? who[..1].ToUpperInvariant() : "?";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head><partial name="_Head" /></head>
+<body>
+<div class="shell">
+    <aside class="rail">
+        <a class="brand" asp-controller="Home" asp-action="Index">Alora</a>
+
+        <nav class="rail-nav" aria-label="Main">
+            @if (User.IsInRole(Roles.Agent))
+            {
+                <a asp-controller="Today" asp-action="Index" class="@On("Today")">Today</a>
+                <a asp-controller="Listings" asp-action="Index" class="@On("Listings")">Listings</a>
+            }
+            @if (User.IsInRole(Roles.Buyer))
+            {
+                <a asp-controller="Book" asp-action="Mine" class="@On("Book")">My viewings</a>
+            }
+            @if (User.IsInRole(Roles.Occupant))
+            {
+                <a asp-controller="Occupant" asp-action="Index" class="@On("Occupant")">Viewing notices</a>
+            }
+        </nav>
+
+        <div class="me">
+            <span class="avatar" aria-hidden="true">@initial</span>
+            <div class="me-text">
+                <span class="me-name">@who</span>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="linkish" type="submit">Sign out</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <main class="stage">
+        @if (TempData["Success"] is string ok) { <div class="flash flash-ok" role="status">@ok</div> }
+        @if (TempData["Error"] is string bad) { <div class="flash flash-bad" role="alert">@bad</div> }
+        @RenderBody()
+    </main>
+</div>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

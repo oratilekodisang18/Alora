@@ -34,6 +34,12 @@
 <section class="panel">
     <h2>Viewing windows</h2>
 
+    @if (Model.IsTenanted)
+    {
+        var earliest = SaClock.Now.AddHours(Model.NoticeHours);
+        <p class="note">Someone lives here, so buyers can only book from @(earliest.Short()) at @(earliest.Time()) onwards. That's the @(Model.NoticeHours) hours' notice the tenant is owed.</p>
+    }
+
     @if (!Model.Windows.Any())
     {
         <p class="muted">No windows yet. Buyers can't book until you add one.</p>

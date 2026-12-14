@@ -19,6 +19,11 @@ If the data model changes while developing, stop the app, delete `alora.db`, and
 | Buyer    | buyer@alora.test      |
 | Occupant | tenant@alora.test     |
 
+## Demo data
+
+A small background job (`DemoDataKeeper`) tops up the demo agent's data every few hours: open viewing windows for the next 14 days,
+viewings today, and birthdays around today's date. It only runs where `Seed:DemoPassword` is set, and it never deletes anything.
+
 ## Production config (not committed)
 
 Create `appsettings.Production.json` on the host:

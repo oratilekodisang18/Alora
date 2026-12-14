@@ -4,6 +4,8 @@
     string On(string c) => ctrl == c ? "on" : "";
     var onCal = ctrl == "Contacts" && act == "Calendar";
     var onContacts = ctrl == "Contacts" && !onCal;
+    var onHomes = ctrl == "Book" && act == "Homes";
+    var onMine = ctrl == "Book" && act != "Homes";
     var who = User.Identity?.Name ?? "";
     var initial = who.Length > 0 ? who[..1].ToUpperInvariant() : "?";
 }
@@ -26,7 +28,8 @@
             }
             @if (User.IsInRole(Roles.Buyer))
             {
-                <a asp-controller="Book" asp-action="Mine" class="@On("Book")">My viewings</a>
+                <a asp-controller="Book" asp-action="Homes" class="@(onHomes ? "on" : "")">Find a home</a>
+                <a asp-controller="Book" asp-action="Mine" class="@(onMine ? "on" : "")">My viewings</a>
             }
             @if (User.IsInRole(Roles.Occupant))
             {
@@ -47,6 +50,7 @@
 
     <main class="stage">
         @if (TempData["Success"] is string ok) { <div class="flash flash-ok" role="status">@ok</div> }
+        @if (TempData["Warning"] is string warn) { <div class="flash flash-warn" role="status">@warn</div> }
         @if (TempData["Error"] is string bad) { <div class="flash flash-bad" role="alert">@bad</div> }
         @RenderBody()
     </main>

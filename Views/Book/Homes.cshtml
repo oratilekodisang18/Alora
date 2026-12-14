@@ -1,0 +1,44 @@
+@model List<HomeCard>
+@{ ViewData["Title"] = "Find a home"; }
+
+<header class="page-head"><h1>Find a home</h1></header>
+<p class="muted lede-dark">Homes your agent has opened for viewings. Pick one to see its open times.</p>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        <p><strong>No homes yet.</strong></p>
+        <p class="muted">When an agent adds a listing, it shows up here.</p>
+    </div>
+}
+
+<ul class="rows">
+    @foreach (var c in Model)
+    {
+        var l = c.Listing;
+        <li class="row @(c.OpenSlots == 0 ? "row-past" : "")">
+            <span class="swatch sw-@(l.Id % 4)" aria-hidden="true">@(l.Title[..1])</span>
+            <div class="row-main">
+                <strong class="row-title-static">@l.Title</strong>
+                <p class="muted">@l.Suburb, @(l.Price.Rand()), @(l.Bedrooms) bed</p>
+                @if (c.NextSlot is DateTime next)
+                {
+                    <p class="small">Next time: @(next.Short()) at @(next.Time()), @(c.OpenSlots.Counted("open time", "open times"))</p>
+                }
+                else if (l.IsTenanted)
+                {
+                    <p class="small">No times open. Needs notice, so the earliest booking is @(c.Earliest.Short()) at @(c.Earliest.Time()).</p>
+                }
+                else
+                {
+                    <p class="small">No times open yet.</p>
+                }
+            </div>
+            <span class="pill @(l.IsTenanted ? "pill-occupied" : "pill-vacant")">@(l.IsTenanted ? "Occupied" : "Vacant")</span>
+            @if (c.OpenSlots > 0)
+            {
+                <a class="btn btn-sm" asp-action="Index" asp-route-code="@l.PublicCode">See times</a>
+            }
+        </li>
+    }
+</ul>

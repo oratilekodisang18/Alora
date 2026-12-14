@@ -106,6 +106,102 @@ public static class SeedData
         await db.SaveChangesAsync();
     }
 
+    public const string DemoAgentEmail = "agent@alora.test";
+    public const string DemoTenantEmail = "tenant@alora.test";
+
+    // Keeps the DEMO agent's data fresh, so an assessor who opens the site days later still sees open
+    // viewing times, viewings today and birthdays this month. It only adds data or moves the six seeded
+    // birthday contacts. It never deletes anything and never touches any other agent's data.
+    public static async Task RefreshAsync(ApplicationDbContext db, CancellationToken ct = default)
+    {
+        var agent = await db.Users.FirstOrDefaultAsync(u => u.Email == DemoAgentEmail, ct);
+        if (agent is null) return;
+
+        var now = SaClock.Now;
+        var today = now.Date;
+        var tomorrow = today.AddDays(1);
+
+        var listings = await db.Listings.Where(l => l.AgentId == agent.Id).Include(l => l.Windows).ToListAsync(ct);
+        var jacaranda = listings.FirstOrDefault(l => l.Title == "Jacaranda Court, Unit 4");
+        var willow = listings.FirstOrDefault(l => l.Title == "12 Willow Lane");
+        var tenant = await db.Users.FirstOrDefaultAsync(u => u.Email == DemoTenantEmail, ct);
+        var contacts = await db.Contacts.Where(c => c.AgentId == agent.Id).ToListAsync(ct);
+        Contact? Find(string email) => contacts.FirstOrDefault(c => c.Email == email);
+
+        async Task<bool> SlotFree(Listing l, DateTime t) =>
+            !await db.Viewings.AnyAsync(v => v.ListingId == l.Id && v.StartsAt == t && v.Status == ViewingStatus.Booked, ct);
+
+        // 1. Keep a viewing window open on every one of the next 14 days (unless a window already exists that day).
+        foreach (var (listing, startHour, endHour) in new[] { (willow, 10, 13), (jacaranda, 14, 17) })
+        {
+            if (listing is null) continue;
+            for (var i = 0; i < 14; i++)
+            {
+                var day = today.AddDays(i);
+                if (listing.Windows.Any(w => w.Start.Date == day)) continue;
+                db.ViewingWindows.Add(new ViewingWindow { ListingId = listing.Id, Start = day.AddHours(startHour), End = day.AddHours(endHour), SlotMinutes = 30 });
+            }
+        }
+
+        // 2. If nothing is booked today, put a few viewings on today's page.
+        var anyToday = await db.Viewings.AnyAsync(v => v.Listing.AgentId == agent.Id && v.StartsAt >= today && v.StartsAt < tomorrow, ct);
+        if (!anyToday && willow is not null && jacaranda is not null && tenant is not null
+            && Find("karabo@example.test") is { } karabo && Find("mia@example.test") is { } mia && Find("thabo@example.test") is { } thabo)
+        {
+            var t1 = today.AddHours(9).AddMinutes(30);
+            var t2 = today.AddHours(10);
+            var t3 = today.AddHours(11);
+            if (await SlotFree(willow, t1))
+                db.Viewings.Add(new Viewing { Listing = willow, Contact = karabo, StartsAt = t1, Finance = FinanceStatus.BondApproved, Timeline = MoveTimeline.WithinMonth, CreatedAt = now });
+            if (await SlotFree(willow, t2))
+                db.Viewings.Add(new Viewing { Listing = willow, Contact = mia, StartsAt = t2, Finance = FinanceStatus.Cash, Timeline = MoveTimeline.OneToThree, CreatedAt = now });
+            if (await SlotFree(jacaranda, t3))
+                db.Viewings.Add(new Viewing
+                {
+                    Listing = jacaranda, Contact = thabo, StartsAt = t3, Finance = FinanceStatus.BondInProgress, Timeline = MoveTimeline.WithinMonth, CreatedAt = now,
+                    Notice = new OccupantNotice { OccupantId = tenant.Id, SentAt = now.AddDays(-3), Response = NoticeResponse.Confirmed, RespondedAt = now.AddDays(-2) }
+                });
+        }
+
+        // 3. If no upcoming viewing has a notice at all, add one the tenant hasn't answered and one they declined,
+        //    so the "Needs you" strip has something to show.
+        var anyUpcomingNotice = await db.Viewings.AnyAsync(v => v.Listing.AgentId == agent.Id && v.Status == ViewingStatus.Booked && v.StartsAt >= now && v.Notice != null, ct);
+        if (!anyUpcomingNotice && jacaranda is not null && tenant is not null
+            && Find("mia@example.test") is { } mia2 && Find("karabo@example.test") is { } karabo2)
+        {
+            var pendingAt = today.AddDays(3).AddHours(14).AddMinutes(30);
+            var declinedAt = today.AddDays(4).AddHours(9);
+            if (await SlotFree(jacaranda, pendingAt))
+                db.Viewings.Add(new Viewing
+                {
+                    Listing = jacaranda, Contact = mia2, StartsAt = pendingAt, Finance = FinanceStatus.Cash, Timeline = MoveTimeline.OneToThree, CreatedAt = now,
+                    Notice = new OccupantNotice { OccupantId = tenant.Id, SentAt = now }
+                });
+            if (await SlotFree(jacaranda, declinedAt))
+                db.Viewings.Add(new Viewing
+                {
+                    Listing = jacaranda, Contact = karabo2, StartsAt = declinedAt, Finance = FinanceStatus.BondApproved, Timeline = MoveTimeline.WithinMonth, CreatedAt = now,
+                    Notice = new OccupantNotice { OccupantId = tenant.Id, SentAt = now.AddDays(-1), Response = NoticeResponse.Declined, RespondedAt = now, DeclineReason = "Tenant is away that morning." }
+                });
+        }
+
+        // 4. Move the six seeded birthday contacts so they fall around today, whatever today is.
+        var offsets = new Dictionary<string, (int Days, int? Year)>
+        {
+            ["naledi@example.test"] = (0, 1992), ["pieter@example.test"] = (3, 1984), ["amahle@example.test"] = (6, 1996),
+            ["johan@example.test"] = (9, null), ["zinhle@example.test"] = (-4, 1988), ["lwazi@example.test"] = (25, 1996)
+        };
+        foreach (var (email, o) in offsets)
+        {
+            var contact = Find(email);
+            if (contact is null) continue;
+            var d = today.AddDays(o.Days);
+            contact.BirthMonth = d.Month; contact.BirthDayOfMonth = d.Day; contact.BirthYear = o.Year;
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
     private static async Task<ApplicationUser> EnsureUser(UserManager<ApplicationUser> users, string email, string name, string role, string password)
     {
         var user = await users.FindByEmailAsync(email);

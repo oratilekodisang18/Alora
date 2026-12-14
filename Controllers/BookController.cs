@@ -102,6 +102,25 @@ public class BookController : Controller
         return RedirectToAction(nameof(Confirmed), new { id = viewing.Id });
     }
 
+    // Every home that has been opened for viewings, with its next free time.
+    public async Task<IActionResult> Homes()
+    {
+        var listings = await _db.Listings.AsNoTracking()
+            .Include(l => l.Windows)
+            .OrderByDescending(l => l.CreatedAt)
+            .ToListAsync();
+
+        var cards = new List<HomeCard>();
+        foreach (var l in listings)
+        {
+            var slots = await AvailableSlotsAsync(l);
+            cards.Add(new HomeCard(l, slots.Count, slots.Count > 0 ? slots[0] : null, EarliestBookable(l)));
+        }
+
+        // Homes with open times first.
+        return View(cards.OrderByDescending(c => c.OpenSlots > 0).ToList());
+    }
+
     public async Task<IActionResult> Confirmed(int id)
     {
         var viewing = await _db.Viewings.AsNoTracking()
@@ -149,14 +168,18 @@ public class BookController : Controller
             .Select(g => new SlotDay(g.Key, g.OrderBy(s => s).ToList()))
             .ToList();
 
-        return new BookViewModel { Listing = listing, Days = days, Form = form };
+        return new BookViewModel { Listing = listing, Days = days, Form = form, Earliest = EarliestBookable(listing) };
     }
+
+    // For occupied homes "too soon" means inside the notice period, which is how the tenant is protected.
+    private static DateTime EarliestBookable(Listing listing) =>
+        SaClock.Now.AddHours(listing.IsTenanted ? listing.NoticeHours : 2);
 
     // Turns windows into bookable slots, minus anything too soon or already taken.
     // For occupied homes "too soon" means inside the notice period, which is how the tenant is protected.
     private async Task<List<DateTime>> AvailableSlotsAsync(Listing listing)
     {
-        var earliest = SaClock.Now.AddHours(listing.IsTenanted ? listing.NoticeHours : 2);
+        var earliest = EarliestBookable(listing);
 
         var taken = (await _db.Viewings
             .Where(v => v.ListingId == listing.Id && v.Status == ViewingStatus.Booked && v.StartsAt >= earliest)

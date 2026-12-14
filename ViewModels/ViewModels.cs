@@ -59,7 +59,11 @@ public class BookViewModel
     public Listing Listing { get; set; } = null!;
     public List<SlotDay> Days { get; set; } = new();
     public BookForm Form { get; set; } = new();
+    public DateTime Earliest { get; set; }   // the soonest time anyone can book this home
 }
+
+// One row on the buyer's "Find a home" page.
+public record HomeCard(Listing Listing, int OpenSlots, DateTime? NextSlot, DateTime Earliest);
 
 // ---- Accounts ----
 public class LoginForm

@@ -91,5 +91,5 @@ public static class RoleRouting
     public static (string Action, string Controller) HomeFor(Func<string, bool> inRole) =>
         inRole(Models.Roles.Agent) ? ("Index", "Today") :
         inRole(Models.Roles.Occupant) ? ("Index", "Occupant") :
-        ("Mine", "Book");
+        ("Homes", "Book");
 }

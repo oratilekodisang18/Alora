@@ -95,6 +95,16 @@ public class ListingsController : AgentController
         Db.ViewingWindows.Add(new ViewingWindow { ListingId = listing.Id, Start = start, End = end, SlotMinutes = form.SlotMinutes });
         await Db.SaveChangesAsync();
         TempData["Success"] = "Window added.";
+
+        // Warn the agent when the notice period hides some or all of this window from buyers.
+        if (listing.IsTenanted)
+        {
+            var earliest = SaClock.Now.AddHours(listing.NoticeHours);
+            if (end <= earliest)
+                TempData["Warning"] = $"Buyers can't book this window yet. {listing.Title} needs {listing.NoticeHours} hours' notice, so the earliest bookable time is {earliest.Short()} at {earliest.Time()}.";
+            else if (start < earliest)
+                TempData["Warning"] = $"Slots before {earliest.Short()} at {earliest.Time()} are hidden from buyers, because this home needs {listing.NoticeHours} hours' notice.";
+        }
         return RedirectToAction(nameof(Details), new { id = listing.Id });
     }
 

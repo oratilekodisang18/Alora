@@ -225,3 +225,6 @@ input[type=checkbox], input[type=radio] { width: auto; }
   .dot { background: none !important; color: #000 !important; border: 1.5px solid #000; }
   .mail { color: #000; }
 }
+
+.flash-warn { background: var(--marigold); color: var(--ink); }
+.row-title-static { font: 24px/1.1 var(--display); font-weight: 400; }

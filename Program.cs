@@ -48,6 +48,8 @@ builder.Services.AddControllersWithViews(o =>
     o.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 });
 
+builder.Services.AddHostedService<Alora.Data.DemoDataKeeper>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

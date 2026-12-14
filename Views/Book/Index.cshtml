@@ -25,7 +25,7 @@
 {
     <div class="empty">
         <p><strong>No times are open right now.</strong></p>
-        <p class="muted">Check back soon, or ask the agent to add more viewing windows.</p>
+        <p class="muted">@(l.IsTenanted ? $"Someone lives here, so the earliest time anyone can book is {Model.Earliest.Short()} at {Model.Earliest.Time()}, and the agent hasn't opened any windows after that yet." : "The agent hasn't opened any windows yet.") Check back soon.</p>
     </div>
 }
 else

@@ -1,6 +1,9 @@
 @{
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
     string On(string c) => ctrl == c ? "on" : "";
+    var onCal = ctrl == "Contacts" && act == "Calendar";
+    var onContacts = ctrl == "Contacts" && !onCal;
     var who = User.Identity?.Name ?? "";
     var initial = who.Length > 0 ? who[..1].ToUpperInvariant() : "?";
 }
@@ -16,7 +19,10 @@
             @if (User.IsInRole(Roles.Agent))
             {
                 <a asp-controller="Today" asp-action="Index" class="@On("Today")">Today</a>
+                <a asp-controller="Viewings" asp-action="Index" class="@On("Viewings")">Viewings</a>
                 <a asp-controller="Listings" asp-action="Index" class="@On("Listings")">Listings</a>
+                <a asp-controller="Contacts" asp-action="Calendar" class="@(onCal ? "on" : "")">Birthdays</a>
+                <a asp-controller="Contacts" asp-action="Index" class="@(onContacts ? "on" : "")">Contacts</a>
             }
             @if (User.IsInRole(Roles.Buyer))
             {

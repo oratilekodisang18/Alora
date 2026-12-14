@@ -1,0 +1,36 @@
+@model List<Viewing>
+@{ ViewData["Title"] = "Viewings"; }
+
+<header class="page-head"><h1>Viewings</h1></header>
+<p class="muted lede-dark">Everything booked from today onwards. When a buyer cancels or reschedules, the old time shows here as cancelled.</p>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        <p><strong>No upcoming viewings.</strong></p>
+        <p class="muted">Share a listing's buyer link and bookings will appear here.</p>
+    </div>
+}
+
+@foreach (var day in Model.GroupBy(v => v.StartsAt.Date))
+{
+    <h2 class="col-title mt">@(day.Key.Long())</h2>
+    <ul class="rows">
+        @foreach (var v in day)
+        {
+            var cancelled = v.Status == ViewingStatus.Cancelled;
+            <li class="row @(cancelled ? "row-past" : "")">
+                <span class="slot-time">@(v.StartsAt.Time())</span>
+                <div class="row-main">
+                    <strong>@v.Contact.Name</strong>
+                    <p class="muted">@v.Listing.Title</p>
+                </div>
+                @if (v.Notice is not null && !cancelled)
+                {
+                    <span class="pill pill-@(v.Notice.Response.ToString().ToLowerInvariant())">@(v.Notice.Response.Label())</span>
+                }
+                <span class="pill @(cancelled ? "pill-vacant" : "pill-occupied")">@(v.Status == ViewingStatus.Booked ? "Booked" : v.Status.ToString())</span>
+            </li>
+        }
+    </ul>
+}

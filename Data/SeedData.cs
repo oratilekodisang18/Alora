@@ -56,12 +56,16 @@ public static class SeedData
             new ViewingWindow { ListingId = willow.Id, Start = today.AddDays(2).AddHours(15), End = today.AddDays(2).AddHours(17), SlotMinutes = 30 });
 
         // Made-up people only. Surnames are "Sample" and emails end in .test so nothing can be mistaken for real data.
-        Contact C(string name, string email, ContactSource src, int? bdayOffsetDays = null, int bdayYear = 1992) =>
-            new()
+        Contact C(string name, string email, ContactSource src, int? bdayOffsetDays = null, int? bdayYear = null)
+        {
+            var c = new Contact { AgentId = agent.Id, Name = name, Email = email, Source = src, CreatedAt = now };
+            if (bdayOffsetDays is int o)
             {
-                AgentId = agent.Id, Name = name, Email = email, Source = src, CreatedAt = now,
-                Birthday = bdayOffsetDays is null ? null : BirthdayAt(today, bdayOffsetDays.Value, bdayYear)
-            };
+                var d = today.AddDays(o);
+                c.BirthMonth = d.Month; c.BirthDayOfMonth = d.Day; c.BirthYear = bdayYear;
+            }
+            return c;
+        }
 
         var thabo = C("Thabo Sample", "thabo@example.test", ContactSource.Buyer);
         var karabo = C("Karabo Sample", "karabo@example.test", ContactSource.Buyer);
@@ -72,7 +76,7 @@ public static class SeedData
             C("Naledi Sample", "naledi@example.test", ContactSource.Csv, 0, 1992),
             C("Pieter Sample", "pieter@example.test", ContactSource.Csv, 3, 1984),
             C("Amahle Sample", "amahle@example.test", ContactSource.Csv, 6, 1996),
-            C("Johan Sample", "johan@example.test", ContactSource.Csv, 9, 1980),
+            C("Johan Sample", "johan@example.test", ContactSource.Csv, 9),
             C("Zinhle Sample", "zinhle@example.test", ContactSource.Csv, -4, 1988),
             C("Lwazi Sample", "lwazi@example.test", ContactSource.Csv, 25, 1996));
         await db.SaveChangesAsync();
@@ -100,13 +104,6 @@ public static class SeedData
 
         db.Viewings.AddRange(v1, v2, v3, v4, v5, v6);
         await db.SaveChangesAsync();
-    }
-
-    // Leap years only (1980, 1984 ...) so any day, even 29 Feb, is a valid date.
-    private static DateOnly BirthdayAt(DateTime today, int offsetDays, int year)
-    {
-        var d = today.AddDays(offsetDays);
-        return new DateOnly(year, d.Month, d.Day);
     }
 
     private static async Task<ApplicationUser> EnsureUser(UserManager<ApplicationUser> users, string email, string name, string role, string password)

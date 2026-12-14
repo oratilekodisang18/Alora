@@ -1,0 +1,40 @@
+@model ImportResult
+@{ ViewData["Title"] = "Import finished"; }
+
+<header class="page-head">
+    <h1>Import finished</h1>
+    <div class="actions">
+        <a class="btn" asp-action="Calendar">See the calendar</a>
+        <a class="btn btn-quiet" asp-action="Import">Upload another</a>
+    </div>
+</header>
+
+<p class="muted">@Model.FileName, @(Model.RowsRead.Counted("row", "rows")) read.</p>
+
+<div class="tally big-tally">
+    <span><strong>@Model.Added</strong> added</span>
+    <span><strong>@Model.Updated</strong> updated</span>
+    <span><strong>@Model.Problems.Count</strong> skipped</span>
+</div>
+
+@if (Model.SkippedColumns.Any())
+{
+    <p class="note">Ignored columns (not stored): @string.Join(", ", Model.SkippedColumns)</p>
+}
+
+@if (Model.Problems.Any())
+{
+    <section class="panel">
+        <h2>Rows we couldn't use</h2>
+        <p class="muted">Fix these in your spreadsheet and upload again. The row number matches the row in your spreadsheet.</p>
+        <ul class="rows rows-tight">
+            @foreach (var p in Model.Problems)
+            {
+                <li class="row">
+                    <span class="pill pill-declined">Row @p.Row</span>
+                    <div class="row-main">@p.Message</div>
+                </li>
+            }
+        </ul>
+    </section>
+}

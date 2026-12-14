@@ -43,16 +43,15 @@ public class TodayController : AgentController
 
         // 3. Birthdays. An agent has hundreds of contacts, not millions, so we load this agent's
         //    contacts and work out the dates in C#. It also lets us handle 29 Feb properly.
+        var todayDate = DateOnly.FromDateTime(today);
+        var thisMonth = todayDate.Month;
         var contacts = await Db.Contacts.AsNoTracking()
-            .Where(c => c.AgentId == AgentId && c.Birthday != null)
+            .Where(c => c.AgentId == AgentId && c.BirthMonth == thisMonth && c.BirthDayOfMonth != null)
             .ToListAsync();
 
-        var todayDate = DateOnly.FromDateTime(today);
-        var items = contacts.Select(c =>
-        {
-            var b = c.Birthday!.Value;
-            return new BirthdayItem(c, Birthdays.OnYear(b, todayDate.Year), todayDate.Year - b.Year);
-        }).ToList();
+        var items = contacts
+            .Select(c => new BirthdayItem(c, c.BirthdayIn(todayDate.Year)!.Value, c.AgeIn(todayDate.Year)))
+            .ToList();
 
         var me = await _users.GetUserAsync(User);
 

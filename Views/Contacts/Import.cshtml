@@ -1,0 +1,31 @@
+@{ ViewData["Title"] = "Import contacts"; }
+
+<header class="page-head">
+    <h1>Import contacts</h1>
+    <a class="btn btn-quiet" asp-action="Index">Back to contacts</a>
+</header>
+
+<div class="panel form-narrow">
+    <h2>Upload a CSV</h2>
+    <p class="muted">Export your spreadsheet as CSV (in Excel or Google Sheets: Save as or Download as CSV).</p>
+
+    <ul class="plain">
+        <li><strong>Columns we read:</strong> Name, Email, Birthday, and optionally Notes.</li>
+        <li><strong>Birthday formats:</strong> 1990-03-14, 14/03/1990, 14 March 1990, or just the day and month like 14 March. Day comes before month.</li>
+        <li><strong>Anything else is ignored,</strong> for example an Address column. Alora only keeps what it needs to remind you.</li>
+        <li><strong>Re-uploading is safe.</strong> Someone with the same email is updated, not duplicated.</li>
+        <li>One bad row never stops the rest. We list the problem rows afterwards.</li>
+        <li>Maximum 1 MB and 2000 rows.</li>
+    </ul>
+
+    <form asp-action="Import" method="post" enctype="multipart/form-data" class="mt">
+        <div asp-validation-summary="All" class="form-error"></div>
+        <div class="field">
+            <label for="file">CSV file</label>
+            <input id="file" type="file" name="file" accept=".csv,text/csv" required />
+        </div>
+        <button class="btn" type="submit">Upload and check</button>
+    </form>
+
+    <p class="small mt">No file handy? <a asp-action="SampleCsv">Download a made-up sample</a>. It has a few deliberately broken rows so you can see how errors are reported.</p>
+</div>

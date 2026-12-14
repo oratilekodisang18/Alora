@@ -96,13 +96,14 @@
                 <span class="dot">@(b.Date.DayNum())</span>
                 <div>
                     <strong>@b.Contact.Name</strong>
-                    <div class="muted">Turns @b.Turning today</div>
+                    <div class="muted">@(b.Turning is int t ? $"Turns {t} today" : "Birthday today")</div>
                 </div>
                 <a class="btn btn-sm btn-quiet" href="mailto:@(b.Contact.Email)?subject=@(Uri.EscapeDataString("Happy birthday, " + first + "!"))&body=@(Uri.EscapeDataString("Hi " + first + ",\n\nWishing you a wonderful birthday.\n"))">Email</a>
             </div>
         }
 
         <h3 class="sub-title">Later this month</h3>
+        <p class="small"><a asp-controller="Contacts" asp-action="Calendar">Open the birthday calendar</a></p>
         @if (!Model.UpcomingThisMonth.Any())
         {
             <p class="muted">No more birthdays this month.</p>
@@ -113,7 +114,7 @@
                 <span class="dot">@(b.Date.DayNum())</span>
                 <div>
                     <strong>@b.Contact.Name</strong>
-                    <div class="muted">@(b.Date.Short())</div>
+                    <div class="muted">@(b.Date.Short())@(b.Turning is int t2 ? $", turns {t2}" : "")</div>
                 </div>
             </div>
         }

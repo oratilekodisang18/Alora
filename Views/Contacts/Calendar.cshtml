@@ -1,0 +1,59 @@
+@model CalendarViewModel
+@{
+    ViewData["Title"] = "Birthdays";
+    string[] dow = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+}
+
+<header class="page-head">
+    <h1>@Model.Title</h1>
+    <div class="actions no-print">
+        <a class="btn btn-sm btn-quiet" asp-action="Calendar" asp-route-year="@Model.PrevYear" asp-route-month="@Model.PrevMonth">Previous</a>
+        <a class="btn btn-sm btn-quiet" asp-action="Calendar" asp-route-year="@Model.NextYear" asp-route-month="@Model.NextMonth">Next</a>
+        <button class="btn btn-sm" type="button" onclick="window.print()">Print this month</button>
+        <a class="btn btn-sm btn-quiet" asp-action="Import">Import a CSV</a>
+    </div>
+</header>
+
+<div class="cal no-print">
+    @foreach (var d in dow) { <div class="cal-dow">@d</div> }
+    @foreach (var week in Model.Weeks)
+    {
+        foreach (var cell in week)
+        {
+            <div class="cal-cell @(cell.Date is null ? "cal-blank" : "") @(cell.IsToday ? "cal-today" : "")">
+                @if (cell.Date is DateOnly cellDate)
+                {
+                    <span class="cal-day">@(cellDate.DayNum())</span>
+                    foreach (var b in cell.Birthdays)
+                    {
+                        <span class="cal-bday" title="@b.Contact.Email">@b.Contact.Name</span>
+                    }
+                }
+            </div>
+        }
+    }
+</div>
+
+<section class="bday-list">
+    <h2 class="col-title">@(Model.Items.Count.Counted("birthday", "birthdays")) in @Model.MonthName</h2>
+
+    @if (!Model.Items.Any())
+    {
+        <p class="muted">Nobody has a birthday this month. <a asp-action="Import">Import a spreadsheet</a> to fill this in.</p>
+    }
+
+    <ul class="rows rows-tight">
+        @foreach (var b in Model.Items)
+        {
+            var first = b.Contact.Name.Split(' ')[0];
+            <li class="row">
+                <span class="dot" aria-hidden="true">@(b.Date.DayNum())</span>
+                <div class="row-main">
+                    <strong>@b.Contact.Name</strong>
+                    <p class="muted">@(b.Date.Short())@(b.Turning is int t ? $", turns {t}" : "")</p>
+                </div>
+                <a class="mail" href="mailto:@(b.Contact.Email)?subject=@(Uri.EscapeDataString("Happy birthday, " + first + "!"))">@b.Contact.Email</a>
+            </li>
+        }
+    </ul>
+</section>

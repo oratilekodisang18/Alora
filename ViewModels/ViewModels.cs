@@ -6,7 +6,7 @@ namespace Alora.ViewModels;
 
 // ---- Today dashboard ----
 public record ViewingGroup(Listing Listing, List<Viewing> Viewings);
-public record BirthdayItem(Contact Contact, DateOnly Date, int Turning);
+public record BirthdayItem(Contact Contact, DateOnly Date, int? Turning);
 
 public class TodayViewModel
 {
@@ -74,4 +74,33 @@ public class RegisterForm
     [Required, StringLength(80)] public string DisplayName { get; set; } = "";
     [Required, EmailAddress, StringLength(120)] public string Email { get; set; } = "";
     [Required, StringLength(100, MinimumLength = 8), DataType(DataType.Password)] public string Password { get; set; } = "";
+}
+
+// ---- Module B: CSV import and birthday calendar ----
+public record RowProblem(int Row, string Message);
+
+public class ImportResult
+{
+    public string FileName { get; set; } = "";
+    public int RowsRead { get; set; }
+    public int Added { get; set; }
+    public int Updated { get; set; }
+    public List<RowProblem> Problems { get; set; } = new();
+    public List<string> SkippedColumns { get; set; } = new();
+}
+
+public record CalendarCell(DateOnly? Date, List<BirthdayItem> Birthdays, bool IsToday);
+
+public class CalendarViewModel
+{
+    public int Year { get; set; }
+    public int Month { get; set; }
+    public string Title { get; set; } = "";
+    public string MonthName { get; set; } = "";
+    public List<List<CalendarCell>> Weeks { get; set; } = new();
+    public List<BirthdayItem> Items { get; set; } = new();
+    public int PrevYear { get; set; }
+    public int PrevMonth { get; set; }
+    public int NextYear { get; set; }
+    public int NextMonth { get; set; }
 }
